@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patología Clínica II: Manual Interactivo</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuración de fuentes serif para emular el estilo de libro */
+        html {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+        }
+        /* Definición de colores de la marca (Larousse style: Rojo principal) */
+        .larousse-red {
+            background-color: #C30732; /* Un rojo fuerte y vibrante */
+        }
+        .larousse-text-red {
+            color: #C30732;
+        }
+        /* Estilo para el contenedor principal simulando el margen del libro */
+        #book-page-container {
+            border: 1px solid #ddd; /* Borde suave para simular el papel */
+            background-color: #ffffff; 
+            padding: 2rem; /* Espaciado interno de margen */
+            min-height: 70vh; /* Asegura que la "página" tenga altura */
+            position: relative;
+            overflow: hidden; /* Oculta las páginas que no se muestran */
+            margin-bottom: 60px; /* Espacio para el footer fijo */
+        }
+        /* Contenedor de las páginas: permite desplazamiento horizontal */
+        #pages-wrapper {
+            display: flex;
+            width: 100%;
+            transition: transform 0.5s ease-in-out; /* Transición para el efecto de "hojear" */
+        }
+        /* Cada pregunta es una "página" de libro */
+        .page-item {
+            flex-shrink: 0; /* Evita que las páginas se encojan */
+            width: 100%;
+        }
+        /* Estilo para los bloques de contenido */
+        .content-block {
+            box-shadow: none; 
+            border-radius: 0;
+            border: none;
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+        /* Estilo para el Footer Fijo */
+        .fixed-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #374151; /* Gris oscuro para alto contraste */
+            color: white;
+            padding: 0.75rem 0; /* Espaciado vertical */
+            text-align: center;
+            font-size: 0.875rem; /* Pequeño para no invadir */
+            font-weight: 500;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+    <div id="app" class="max-w-4xl mx-auto shadow-xl">
+        <!-- Contenedor Principal con estilo de página de libro -->
+        <div id="book-page-container">
+            <!-- Header al estilo Larousse -->
+            <header class="text-center mb-10 border-b-4 border-black pb-4">
+                <h1 class="text-4xl sm:text-5xl font-extrabold larousse-text-red tracking-tight leading-none">
+                    PATOLOGÍA CLÍNICA II INTERACTIVA
+                </h1>
+                <h2 class="text-xl sm:text-2xl font-bold italic mt-2 text-gray-800">
+                    Revisión por Casos y Conceptos Clave
+                </h2>
+                <p class="text-sm mt-1 text-gray-600">Análisis argumentado de la retroalimentación del examen</p>
+            </header>
+            <!-- Contenedor del Carrusel (Paginación) -->
+            <div id="pages-wrapper">
+                <!-- Las preguntas se inyectarán aquí por JavaScript -->
+            </div>
+            <!-- Indicador de página -->
+            <div id="page-indicator" class="text-center text-lg font-bold mt-6 larousse-text-red"></div>
+        </div>
+        <!-- Controles de Navegación del Libro (Fuera del margen de página) -->
+        <div class="flex justify-between mt-4 space-x-4">
+            <button id="prev-btn" class="flex-1 flex items-center justify-center p-3 text-lg font-bold rounded-lg larousse-text-red border-2 border-red-500 bg-white hover:bg-red-50 transition duration-150 shadow-md disabled:opacity-50" disabled>
+                <svg class="w-5 h-5 mr-2 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                Página Anterior
+            </button>
+            <button id="next-btn" class="flex-1 flex items-center justify-center p-3 text-lg font-bold rounded-lg larousse-text-red border-2 border-red-500 bg-white hover:bg-red-50 transition duration-150 shadow-md">
+                Página Siguiente
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+        </div>
+    </div>
+    <!-- FOOTER FIJO DE AUTORÍA -->
+    <footer class="fixed-footer">
+        © 2025 | Adriana A. Barrios Rodríguez | Patología Clínica II
+    </footer>
+    <script>
+        // Definición de datos con argumentos completos, clave y opciones
+        const questionsData = [
+            {
+                q: "Un paciente con diagnóstico de cirrosis hepática presenta una acumulación de líquido en el abdomen (ascitis) y niveles bajos de albúmina en la sangre. ¿Cuál de los siguientes fundamentos fisiopatológicos explica la causa subyacente de estas manifestaciones clínicas?",
+                options: {
+                    a: "Una alteración en el metabolismo lipídico que aumenta la filtración de proteínas.",
+                    b: "El aumento en la síntesis de proteínas plasmáticas que causa retención de líquidos.",
+                    c: "La insuficiencia hepática que causa una reducción en la producción de proteínas, como la albúmina.", 
+                    d: "La acidosis metabólica causada por la incapacidad del hígado para neutralizar toxinas."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La cirrosis daña el hígado, que es el principal sitio de síntesis de albúmina. La consiguiente hipoalbuminemia (baja albúmina) reduce la presión oncótica del plasma. Esta disminución de la presión permite que el líquido se escape de los vasos sanguíneos hacia la cavidad abdominal, causando la ascitis, un proceso que se exacerba por la hipertensión portal.",
+                    incorrect: [
+                        { opt: "a", reason: "El mecanismo es primariamente de presión oncótica y síntesis hepática." },
+                        { opt: "b", reason: "Es lo opuesto a la disfunción hepática." },
+                        { opt: "d", reason: "Ocurre, pero no es el mecanismo primario de la ascitis por hipoalbuminemia." }
+                    ]
+                }
+            },
+            {
+                q: "Un médico sospecha que un paciente sufre de una enfermedad infecciosa rara. El paciente reporta fiebre, dolor muscular y fatiga, mientras que el médico observa un sarpullido particular y ganglios linfáticos inflamados. El sarpullido y la inflamación de los ganglios se clasifican como:",
+                options: {
+                    a: "Un síndrome, ya que el conjunto de síntomas y signos es característico.",
+                    b: "La etiología de la enfermedad, dada su naturaleza infecciosa.",
+                    c: "Síntomas patognomónicos, ya que son manifestaciones exclusivas.",
+                    d: "Signos clínicos, dado que son manifestaciones objetivas de la enfermedad."
+                },
+                key: "a",
+                feedback: {
+                    correct: "Un síndrome es la agrupación de un conjunto de signos (objetivos, observados por el médico, como el sarpullido y la linfadenopatía) y síntomas (subjetivos, reportados por el paciente, como la fiebre y la fatiga). Esta agrupación orienta al médico hacia el diagnóstico.",
+                    incorrect: [
+                        { opt: "b", reason: "La etiología es la causa, no las manifestaciones en sí." },
+                        { opt: "c", reason: "Son signos, no síntomas, y no se afirma que sea patognomónico." },
+                        { opt: "d", reason: "El término 'síndrome' agrupa mejor el conjunto de manifestaciones para la orientación diagnóstica." }
+                    ]
+                }
+            },
+            {
+                q: "En una investigación sobre la salud cardiovascular, se descubre que la dieta alta en grasas y el sedentarismo incrementan el riesgo de sufrir un infarto en personas mayores de 50 años. ¿Cómo se categorizan la dieta y el sedentarismo en este escenario?",
+                options: {
+                    a: "Agentes etiológicos directos que causan el infarto.",
+                    b: "Factores de riesgo modificables que pueden ser alterados.",
+                    c: "Síntomas subjetivos reportados por los pacientes.",
+                    d: "Biomarcadores de la enfermedad cardiovascular."
+                },
+                key: "b",
+                feedback: {
+                    correct: "Un factor de riesgo es una exposición que aumenta la probabilidad de enfermedad. Tanto la dieta como el sedentarismo son hábitos de vida que el individuo puede cambiar, por lo que se clasifican como modificables.",
+                    incorrect: [
+                        { opt: "a", reason: "No son la causa directa (etiología), sino que aumentan la probabilidad." },
+                        { opt: "c", reason: "Los síntomas son reportes de malestar (ej. fatiga)." },
+                        { opt: "d", reason: "Un biomarcador es un indicador biológico medible (ej. colesterol, glucosa)." }
+                    ]
+                }
+            },
+            {
+                q: "La patología clínica es fundamental en el manejo de brotes de enfermedades transmitidas por alimentos. ¿Cuál es la función más crucial de la patología clínica en esta situación para la salud pública?",
+                options: {
+                    a: "La investigación de los factores de riesgo hereditarios de la población.",
+                    b: "La elaboración de nuevos medicamentos para tratar a los pacientes.",
+                    c: "La identificación rápida y precisa del agente causal del brote.",
+                    d: "El desarrollo de programas de educación alimentaria."
+                },
+                key: "c",
+                feedback: {
+                    correct: "En un brote, la patología clínica (laboratorio) debe identificar el agente etiológico (bacteria, virus, toxina) para que las autoridades de salud pública puedan implementar medidas de contención, rastreo y tratamiento específicas.",
+                    incorrect: [
+                        { opt: "a", reason: "Es menos relevante en un brote infeccioso agudo." },
+                        { opt: "b", reason: "Es la función de la farmacología." },
+                        { opt: "d", reason: "Es una estrategia posterior a la identificación del agente." }
+                    ]
+                }
+            },
+            {
+                q: "Un patólogo examina una muestra de tejido renal y observa una acumulación significativa de colágeno, lo que sugiere un proceso de daño crónico. ¿Cuál es el proceso patológico lesional que explica esta acumulación anormal de tejido conectivo?",
+                options: {
+                    a: "Apoptosis, la muerte celular programada.",
+                    b: "Inflamación, la respuesta del tejido al daño.",
+                    c: "Necrosis, la muerte celular accidental.",
+                    d: "Fibrosis, una respuesta al daño tisular que sustituye el tejido funcional."
+                },
+                key: "d",
+                feedback: {
+                    correct: "La fibrosis es la formación de un exceso de tejido cicatricial (principalmente colágeno) como una respuesta reparativa inadecuada a un daño tisular crónico. En el riñón, la fibrosis (glomeruloesclerosis o fibrosis intersticial) destruye el tejido funcional y lleva a la insuficiencia renal.",
+                    incorrect: [
+                        { opt: "a", reason: "Es la muerte celular programada, no la acumulación de colágeno." },
+                        { opt: "b", reason: "La inflamación crónica es lo que causa la fibrosis, pero no es la acumulación de tejido en sí." },
+                        { opt: "c", reason: "Es la muerte celular accidental." }
+                    ]
+                }
+            },
+            {
+                q: "Un estudio genético revela que un paciente tiene una mutación en el gen BRCA1, lo que lo predispone a desarrollar cáncer de mama. Esta mutación se clasifica como:",
+                options: {
+                    a: "Un factor de riesgo no modificable, dada su naturaleza genética.",
+                    b: "Un factor de riesgo modificable, ya que puede ser corregido.",
+                    c: "Un agente etiológico directo y causal de la enfermedad.",
+                    d: "Una manifestación clínica objetiva de la enfermedad."
+                },
+                key: "a",
+                feedback: {
+                    correct: "Los factores de riesgo no modificables son características inherentes al individuo (como la edad, el sexo o la genética) que no pueden ser alteradas. Una mutación heredada es una condición genética fija.",
+                    incorrect: [
+                        { opt: "b", reason: "No se puede alterar una mutación genética." },
+                        { opt: "c", reason: "El riesgo es multifactorial; el término más preciso es factor de riesgo." },
+                        { opt: "d", reason: "Es una predisposición que precede a la enfermedad." }
+                    ]
+                }
+            },
+            {
+                q: "El médico de un paciente diagnostica un síndrome al observar una combinación de signos como ictericia y hepatomegalia, junto con síntomas como dolor en el hipocondrio derecho y pérdida de apetito. El diagnóstico etiológico definitivo se establece a partir de:",
+                options: {
+                    a: "La combinación única de síntomas subjetivos reportados por el paciente.",
+                    b: "La presencia de un signo patognomónico específico.",
+                    c: "El análisis de los síntomas, signos, y estudios de imagen para determinar la causa.",
+                    d: "El reporte de un biomarcador específico en el laboratorio."
+                },
+                key: "c",
+                feedback: {
+                    correct: "El diagnóstico etiológico (la causa) es el resultado de la integración de la información subjetiva (síntomas), la información objetiva (signos) y la información de apoyo obtenida por el laboratorio y la imagen (estudios de apoyo).",
+                    incorrect: [
+                        { opt: "a", reason: "Se requiere objetividad (signos y estudios)." },
+                        { opt: "b", reason: "Pocas enfermedades tienen un signo patognomónico." },
+                        { opt: "d", reason: "Es un dato crucial, pero el diagnóstico definitivo es la síntesis de todos los datos." }
+                    ]
+                }
+            },
+            {
+                q: "Se utiliza la secuenciación del ADN de las células tumorales de un paciente para determinar la terapia más adecuada, evitando un protocolo estándar de quimioterapia. Esta aproximación terapéutica ejemplifica el uso de:",
+                options: {
+                    a: "La patología clínica tradicional.",
+                    b: "Medicina basada en la evidencia (MBE).",
+                    c: "La fisiopatología molecular.",
+                    d: "La medicina de precisión."
+                },
+                key: "d",
+                feedback: {
+                    correct: "La medicina de precisión es un enfoque emergente que utiliza la información genética y molecular individual del paciente (en este caso, del tumor) para personalizar el tratamiento, seleccionando terapias dirigidas a mutaciones específicas.",
+                    incorrect: [
+                        { opt: "a", reason: "No integra la secuenciación de ADN para la selección terapéutica." },
+                        { opt: "b", reason: "Es el paradigma general, pero la personalización molecular es la característica de la medicina de precisión." },
+                        { opt: "c", reason: "Es el marco científico que explica el mecanismo, no la aplicación terapéutica." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente diabético presenta un aliento con olor afrutado, deshidratación y confusión. Los análisis de laboratorio confirman una acidosis severa en la sangre. ¿Cuál es el mecanismo fisiopatológico que explica esta manifestación clínica?",
+                options: {
+                    a: "La acidosis respiratoria por retención de CO₂.",
+                    b: "La acumulación de ácido láctico en la sangre.",
+                    c: "La cetoacidosis diabética por una producción excesiva de cuerpos cetónicos.",
+                    d: "La acidosis metabólica inducida por una inflamación crónica."
+                },
+                key: "c",
+                feedback: {
+                    correct: "El olor afrutado, la confusión y la acidosis son signos clásicos de la cetoacidosis diabética (CAD). La deficiencia de insulina obliga al cuerpo a metabolizar grasa, lo que resulta en una producción masiva de cuerpos cetónicos (ácidos), que sobrepasan la capacidad de buffer del organismo y causan acidosis metabólica.",
+                    incorrect: [
+                        { opt: "a", reason: "Se debe a la retención de CO₂ (problema pulmonar)." },
+                        { opt: "b", reason: "Causa acidosis láctica, típicamente por hipoxia." },
+                        { opt: "d", reason: "La CAD es una acidosis aguda y muy específica." }
+                    ]
+                }
+            },
+            {
+                q: "Un investigador biomédico identifica una causa multifactorial para una enfermedad autoinmune, donde la interacción entre la predisposición genética y la exposición ambiental desencadena la respuesta patológica. ¿A qué concepto hace referencia el investigador?",
+                options: {
+                    a: "A la etiología de la enfermedad, que es un proceso multifactorial.",
+                    b: "A los factores de riesgo modificables.",
+                    c: "A las lesiones fisiopatológicas observadas.",
+                    d: "A los biomarcadores de la enfermedad."
+                },
+                key: "a",
+                feedback: {
+                    correct: "La etiología es el estudio de las causas de la enfermedad. Cuando múltiples factores (como la genética y el ambiente) interactúan para causar un padecimiento, se habla de una etiología multifactorial.",
+                    incorrect: [
+                        { opt: "b", reason: "Los factores de riesgo son las variables individuales (genética, ambiente), no el concepto general de la causa." },
+                        { opt: "c", reason: "La lesión es el resultado de la patogénesis." },
+                        { opt: "d", reason: "Los biomarcadores son indicadores medibles." }
+                    ]
+                }
+            },
+            {
+                q: "Un laboratorio de patología clínica utiliza la inteligencia artificial para analizar frotis sanguíneos, optimizando la identificación de células sanguíneas anormales. ¿Cómo impacta esta tecnología en la práctica médica?",
+                options: {
+                    a: "Disminuye la complejidad del análisis de laboratorio.",
+                    b: "Reduce la rapidez y precisión del diagnóstico.",
+                    c: "Mejora la eficiencia y precisión del diagnóstico.",
+                    d: "Incrementa la cantidad de personal necesario."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La IA permite procesar imágenes con mayor rapidez (eficiencia) y reduce los errores de interpretación humana (precisión), lo cual es crucial para el diagnóstico oportuno.",
+                    incorrect: [
+                        { opt: "a", reason: "La IA maneja la complejidad, pero no la disminuye intrínsecamente." },
+                        { opt: "b", reason: "Es lo opuesto." },
+                        { opt: "d", reason: "La IA busca optimizar la gestión de personal." }
+                    ]
+                }
+            },
+            {
+                q: "En un estudio sobre una enfermedad neurodegenerativa, se mide el nivel de una proteína específica en el líquido cefalorraquídeo para evaluar la progresión del padecimiento. Esta proteína se define como:",
+                options: {
+                    a: "Un biomarcador, que indica el progreso de un proceso patológico.",
+                    b: "Un síndrome, que es un conjunto de manifestaciones.",
+                    c: "Un síntoma subjetivo reportado por el paciente.",
+                    d: "Un signo patognomónico de la enfermedad."
+                },
+                key: "a",
+                feedback: {
+                    correct: "Un biomarcador es una molécula biológica medible que refleja procesos normales o patológicos. Su uso para monitorear la progresión (o la respuesta al tratamiento) lo define como un biomarcador de pronóstico.",
+                    incorrect: [
+                        { opt: "b", reason: "Es un conjunto de signos y síntomas." },
+                        { opt: "c", reason: "Es una manifestación reportada por el paciente." },
+                        { opt: "d", reason: "Es un signo, y no se afirma que sea exclusivo." }
+                    ]
+                }
+            },
+            {
+                q: "La nefropatía diabética es una complicación de la diabetes que produce glomeruloesclerosis nodular, afectando la función de filtración del riñón y conduciendo a una insuficiencia renal progresiva. ¿Cuál es el concepto que describe esta secuencia de eventos?",
+                options: {
+                    a: "Patogénesis, que describe el desarrollo de la enfermedad desde la lesión inicial.",
+                    b: "Etiología, que es la causa de la enfermedad.",
+                    c: "Síndrome, que es un conjunto de manifestaciones.",
+                    d: "Fisiopatología, que estudia la alteración funcional."
+                },
+                key: "a",
+                feedback: {
+                    correct: "La patogénesis describe la secuencia cronológica y los mecanismos moleculares y celulares (ej. daño vascular por hiperglucemia → glomeruloesclerosis → insuficiencia renal) por los que la causa (etiología) se transforma en enfermedad.",
+                    incorrect: [
+                        { opt: "b", reason: "Es la causa (la hiperglucemia crónica), no la secuencia de desarrollo." },
+                        { opt: "c", reason: "Es un conjunto de manifestaciones." },
+                        { opt: "d", reason: "Es el estudio de la alteración funcional; la patogénesis es la secuencia." }
+                    ]
+                }
+            },
+            {
+                q: "La medicina basada en la evidencia (MBE) surgió en la década de 1990 y se ha convertido en el paradigma actual de la práctica clínica. ¿Qué pilar es fundamental en la MBE para la toma de decisiones clínicas?",
+                options: {
+                    a: "La integración de la evidencia científica rigurosa, la experiencia clínica y las preferencias del paciente.",
+                    b: "La experiencia clínica personal del médico, por encima de todo.",
+                    c: "El uso exclusivo de los datos de laboratorio.",
+                    d: "El consenso de un comité de expertos sin considerar las preferencias del paciente."
+                },
+                key: "a",
+                feedback: {
+                    correct: "La MBE se basa en la triada fundamental: 1) la mejor evidencia científica disponible; 2) la experiencia clínica del médico; y 3) los valores y preferencias del paciente.",
+                    incorrect: [
+                        { opt: "b", reason: "Esto sería el modelo tradicional." },
+                        { opt: "c", reason: "Es una simplificación." },
+                        { opt: "d", reason: "La consideración del paciente es crucial." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente que ha trabajado durante décadas en una fábrica con exposición a contaminantes tóxicos desarrolla una enfermedad pulmonar. En este caso, la exposición a los contaminantes se clasifica como:",
+                options: {
+                    a: "Un factor de riesgo modificable que influye en la aparición de la enfermedad.",
+                    b: "La etiología, que identifica la causa directa.",
+                    c: "Un factor de riesgo no modificable.",
+                    d: "Un biomarcador de la enfermedad."
+                },
+                key: "a",
+                feedback: {
+                    correct: "La exposición ambiental/laboral es una condición externa que aumenta el riesgo. Es modificable porque se puede reducir o eliminar con medidas de seguridad o cambios de ambiente.",
+                    incorrect: [
+                        { opt: "b", reason: "Es un factor de riesgo clave, pero no necesariamente la única causa." },
+                        { opt: "c", reason: "Los factores ambientales son modificables." },
+                        { opt: "d", reason: "No es una medición biológica del paciente." }
+                    ]
+                }
+            },
+            {
+                q: "Una biopsia de un tejido muestra signos de inflamación crónica. ¿Qué alteración fisiopatológica puede ser inducida por esta inflamación continua, causando daño renal y alteración en la excreción de ácidos?",
+                options: {
+                    a: "La acumulación de ácido láctico.",
+                    b: "La alcalosis respiratoria.",
+                    c: "La acidosis metabólica leve.",
+                    d: "La cetoacidosis diabética."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La inflamación crónica en el riñón (nefritis crónica) lleva a la insuficiencia renal crónica (ERC). Un riñón dañado pierde su capacidad para excretar ácidos metabólicos de manera eficiente, lo que resulta en una acidosis metabólica progresiva.",
+                    incorrect: [
+                        { opt: "a", reason: "Se asocia a isquemia." },
+                        { opt: "b", reason: "Es un aumento del pH (hiperventilación), lo opuesto a la acidosis renal." },
+                        { opt: "d", reason: "Se debe a cetonas, no a la inflamación renal." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente presenta síntomas de fatiga y micción frecuente. Para confirmar un posible diagnóstico de diabetes mellitus, ¿qué pruebas de laboratorio son fundamentales para el patólogo clínico?",
+                options: {
+                    a: "Un hemograma completo y perfil de lípidos.",
+                    b: "Pruebas de función renal y hepática.",
+                    c: "Un análisis de los niveles de glucemia en ayunas y hemoglobina glucosilada (HbA1c).",
+                    d: "Un estudio de los biomarcadores genéticos."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La glucemia en ayunas (azúcar en el momento) y la hemoglobina glucosilada (HbA1c) (promedio de los últimos 3 meses) son los marcadores clave para diagnosticar y evaluar el control de la diabetes mellitus.",
+                    incorrect: [
+                        { opt: "a", reason: "Son análisis de rutina, pero no diagnósticos fundamentales de diabetes." },
+                        { opt: "b", reason: "Se usan para detectar complicaciones, no el diagnóstico inicial." },
+                        { opt: "d", reason: "Solo se usa en casos muy específicos (ej. diabetes monogénica)." }
+                    ]
+                }
+            },
+            {
+                q: "¿Cuál es el principio ético fundamental que deben seguir los especialistas en patología clínica?",
+                options: {
+                    a: "Priorizar la rapidez del diagnóstico sobre la precisión.",
+                    b: "Minimizar el costo de los análisis para el sistema de salud.",
+                    c: "Actuar con responsabilidad, priorizando la integridad de los resultados y el bienestar del paciente.",
+                    d: "Limitar la comunicación de resultados para evitar conflictos."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La ética en patología clínica se centra en la responsabilidad de emitir resultados precisos e íntegros, ya que estos son la base de las decisiones clínicas que impactan directamente en el bienestar del paciente.",
+                    incorrect: [
+                        { opt: "a", reason: "Esto es un error ético que compromete el resultado." },
+                        { opt: "b", reason: "El costo es una preocupación administrativa." },
+                        { opt: "d", reason: "La comunicación de resultados es esencial." }
+                    ]
+                }
+            },
+            {
+                q: "El término que se refiere a la frecuencia o proporción de individuos que padecen una enfermedad dentro de una población es:",
+                options: {
+                    a: "Mortalidad.",
+                    b: "Morbidez.",
+                    c: "Patogénesis.",
+                    d: "Etiología."
+                },
+                key: "b",
+                feedback: {
+                    correct: "Morbidez es el término epidemiológico que describe la frecuencia o proporción de una enfermedad (o estado de enfermedad) en una población específica, generalmente expresado como tasas de incidencia o prevalencia.",
+                    incorrect: [
+                        { opt: "a", reason: "Se refiere a la tasa de muertes." },
+                        { opt: "c", reason: "Es el desarrollo de la enfermedad." },
+                        { opt: "d", reason: "Es la causa u origen de la enfermedad." }
+                    ]
+                }
+            },
+            {
+                q: "¿Cuál de las siguientes opciones describe mejor la función de un biomarcador en la patología clínica?",
+                options: {
+                    a: "Un signo que solo puede ser detectado por el médico.",
+                    b: "Un indicador biológico medible que refleja procesos patológicos o respuestas a tratamientos.",
+                    c: "Un conjunto de síntomas que definen una enfermedad.",
+                    d: "Un factor de riesgo no modificable."
+                },
+                key: "b",
+                feedback: {
+                    correct: "Un biomarcador es una característica objetiva y cuantificable (molécula, enzima, célula) que proporciona información sobre el estado de salud, la enfermedad o la respuesta terapéutica.",
+                    incorrect: [
+                        { opt: "a", reason: "El biomarcador es una medición de laboratorio." },
+                        { opt: "c", reason: "Esto es un síndrome." },
+                        { opt: "d", reason: "Los factores de riesgo predicen la enfermedad." }
+                    ]
+                }
+            },
+            {
+                q: "Un equipo médico descubre que un virus solo causa una enfermedad grave cuando el paciente también tiene una mutación genética específica. ¿Cómo se clasifican el virus y la mutación en esta situación?",
+                options: {
+                    a: "Son agentes etiológicos directos.",
+                    b: "La mutación es la patogénesis de la enfermedad.",
+                    c: "Juntos, son factores de riesgo modificables.",
+                    d: "Representan una etiología multifactorial."
+                },
+                key: "d",
+                feedback: {
+                    correct: "El virus (factor externo) y la mutación genética (factor interno) deben interactuar para causar la enfermedad grave. La necesidad de múltiples componentes para la causa define la etiología multifactorial.",
+                    incorrect: [
+                        { opt: "a", reason: "No son directos por sí solos; se requiere la interacción." },
+                        { opt: "b", reason: "La mutación es parte de la causa (etiología)." },
+                        { opt: "c", reason: "La mutación genética es un factor no modificable." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente con enfermedad renal crónica presenta anemia. ¿Cuál es la alteración funcional que se produce y que lleva a la anemia, un hallazgo común en la fisiopatología renal?",
+                options: {
+                    a: "Aumento de la síntesis de eritropoyetina.",
+                    b: "Dificultad para excretar urea.",
+                    c: "Reducción de la producción de eritropoyetina.",
+                    d: "Disminución de la absorción de hierro."
+                },
+                key: "c",
+                feedback: {
+                    correct: "Los riñones dañados en la Enfermedad Renal Crónica (ERC) son incapaces de producir suficiente eritropoyetina (EPO), la hormona que estimula la médula ósea para fabricar glóbulos rojos, lo que resulta en anemia.",
+                    incorrect: [
+                        { opt: "a", reason: "El aumento intentaría corregir la anemia." },
+                        { opt: "b", reason: "Es el mecanismo de la insuficiencia renal, no el de la anemia." },
+                        { opt: "d", reason: "Ocurre en la anemia ferropénica, no es el mecanismo primario en la anemia por ERC." }
+                    ]
+                }
+            },
+            {
+                q: "Durante el proceso de una infección viral, las células infectadas son instruidas a autodestruirse de manera ordenada para prevenir la propagación del virus, sin causar una respuesta inflamatoria dañina. ¿Qué tipo de muerte celular se produce en este proceso?",
+                options: {
+                    a: "Necrosis.",
+                    b: "Inflamación.",
+                    c: "Apoptosis.",
+                    d: "Fibrosis."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La apoptosis es la muerte celular programada y controlada. Las células se desintegran sin liberar su contenido intracelular, lo que evita la respuesta inflamatoria y la propagación de agentes patógenos.",
+                    incorrect: [
+                        { opt: "a", reason: "Es la muerte celular accidental que sí causa inflamación." },
+                        { opt: "b", reason: "Es la respuesta inmune, no la muerte celular en sí." },
+                        { opt: "d", reason: "Es la acumulación de tejido cicatricial." }
+                    ]
+                }
+            },
+            {
+                q: "En un paciente diabético no controlado, el exceso de glucosa en la sangre provoca un daño crónico en los vasos sanguíneos pequeños del riñón, lo que lleva a la glomeruloesclerosis nodular. ¿Cómo se relacionan los conceptos de lesión y fisiopatología en este proceso?",
+                options: {
+                    a: "La lesión (glomeruloesclerosis) es la causa de la fisiopatología (glucosa alta).",
+                    b: "La fisiopatología (glucosa alta) conduce a la lesión (glomeruloesclerosis) que a su vez causa una nueva fisiopatología (insuficiencia renal).",
+                    c: "La fisiopatología y la lesión son términos sinónimos.",
+                    d: "La lesión es un factor de riesgo para la fisiopatología."
+                },
+                key: "b",
+                feedback: {
+                    correct: "La fisiopatología (↑ glucosa) es la alteración funcional inicial que causa la lesión (cambio estructural, glomeruloesclerosis). La lesión, al destruir el tejido, conduce a una nueva fisiopatología (pérdida de función renal o insuficiencia renal), creando un círculo vicioso patogénico.",
+                    incorrect: [
+                        { opt: "a", reason: "Es incorrecto; la glucosa alta es la alteración inicial." },
+                        { opt: "c", reason: "Son distintos; uno es funcional y el otro es estructural." },
+                        { opt: "d", reason: "Un factor de riesgo precede a la enfermedad." }
+                    ]
+                }
+            },
+            {
+                q: "Un médico utiliza un nivel elevado de una enzima hepática en sangre para confirmar el diagnóstico de daño hepático en un paciente. Después, el médico monitorea los niveles de esa misma enzima para evaluar la efectividad del tratamiento. ¿Cuál es el papel principal de esta enzima en ambos momentos?",
+                options: {
+                    a: "Factor de riesgo.",
+                    b: "Etiología de la enfermedad.",
+                    c: "Biomarcador de diagnóstico y pronóstico.",
+                    d: "Signo patognomónico."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La enzima es un biomarcador. Su elevación inicial confirma la enfermedad (diagnóstico). Su uso posterior para monitorear la respuesta al tratamiento o la evolución del daño es su rol de pronóstico.",
+                    incorrect: [
+                        { opt: "a", reason: "No precede a la enfermedad." },
+                        { opt: "b", reason: "Es la manifestación de la enfermedad, no la causa." },
+                        { opt: "d", reason: "Aunque es un signo medible, el término biomarcador es el más preciso." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente se presenta con fiebre, dolor de garganta y ganglios linfáticos inflamados. Aunque estos síntomas y signos son comunes a varias infecciones, el médico los agrupa para orientar sus pruebas diagnósticas. ¿Qué concepto clínico está utilizando el médico en este paso inicial?",
+                options: {
+                    a: "Síntoma.",
+                    b: "Signo.",
+                    c: "Síndrome.",
+                    d: "Etiología."
+                },
+                key: "c",
+                feedback: {
+                    correct: "Un síndrome es un conjunto de manifestaciones (signos y síntomas) que se presentan de manera concurrente y sugieren un proceso patológico, sirviendo como una herramienta clave de orientación antes de establecer un diagnóstico etiológico específico.",
+                    incorrect: [
+                        { opt: "a", reason: "Manifestación individual y subjetiva." },
+                        { opt: "b", reason: "Manifestación individual y objetiva." },
+                        { opt: "d", reason: "Es la causa, que aún no se ha determinado." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente con insuficiencia renal crónica avanzada tiene dificultad para excretar ácidos, lo que conduce a un descenso del pH sanguíneo. A pesar de que su respiración es normal, este problema persiste. ¿Qué tipo de alteración del equilibrio ácido-base es esta?",
+                options: {
+                    a: "Acidosis láctica.",
+                    b: "Cetoacidosis.",
+                    c: "Acidosis respiratoria.",
+                    d: "Acidosis metabólica."
+                },
+                key: "d",
+                feedback: {
+                    correct: "La acidosis metabólica se produce por la acumulación de ácidos (o pérdida de base). Cuando el riñón falla (insuficiencia renal), es incapaz de excretar los ácidos producidos por el metabolismo normal, lo que lleva a la acidosis. Se llama metabólica porque no está causada por un problema respiratorio.",
+                    incorrect: [
+                        { opt: "a", reason: "Se debe al ácido láctico." },
+                        { opt: "b", reason: "Se debe a los cuerpos cetónicos." },
+                        { opt: "c", reason: "Se debe a la retención de CO₂ (problema pulmonar)." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente es diagnosticado con una enfermedad autoinmune. Se sabe que el trastorno comienza con una respuesta inmune errónea que daña los tejidos del cuerpo, lo que con el tiempo provoca la inflamación crónica, la destrucción celular y la pérdida de la función del órgano. ¿Qué concepto describe la secuencia completa de estos eventos?",
+                options: {
+                    a: "Etiología.",
+                    b: "Patogénesis.",
+                    c: "Fisiopatología.",
+                    d: "Diagnóstico."
+                },
+                key: "b",
+                feedback: {
+                    correct: "La patogénesis es la descripción de la secuencia de eventos biológicos (inmunidad → inflamación → destrucción → pérdida funcional) que explican cómo la etiología se manifiesta como enfermedad.",
+                    incorrect: [
+                        { opt: "a", reason: "Es la causa (la respuesta inmune errónea), no la secuencia." },
+                        { opt: "c", reason: "Es el estudio de la alteración funcional." },
+                        { opt: "d", reason: "Es la identificación de la condición." }
+                    ]
+                }
+            },
+            {
+                q: "Después de una lesión severa, un tejido se regenera con una abundancia de colágeno, perdiendo su arquitectura original y su funcionalidad. ¿Cuál es la consecuencia más probable a largo plazo de este proceso de reemplazo?",
+                options: {
+                    a: "Aumento de la elasticidad y funcionalidad del tejido.",
+                    b: "Restauración completa de la función original del tejido.",
+                    c: "Formación de un tejido cicatricial que altera la función.",
+                    d: "Apoptosis celular masiva."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La sustitución de tejido funcional por tejido conectivo (colágeno) se llama fibrosis y tiene como resultado la formación de una cicatriz. El tejido cicatricial es rígido e inelástico y no puede cumplir las funciones del tejido original, lo que conduce a la disfunción orgánica.",
+                    incorrect: [
+                        { opt: "a", reason: "El tejido cicatricial es rígido." },
+                        { opt: "b", reason: "La formación de cicatriz implica pérdida funcional." },
+                        { opt: "d", reason: "Es la muerte celular programada." }
+                    ]
+                }
+            },
+            {
+                q: "Un paciente presenta síntomas de fatiga y micción frecuente. El médico sospecha de diabetes. Después de realizar análisis de glucemia en ayunas y HbA1c, se confirma el diagnóstico. ¿Cuál es la relación entre el diagnóstico y la etiología en este caso?",
+                options: {
+                    a: "El diagnóstico es la causa de la etiología.",
+                    b: "La etiología es el resultado de la glucemia y HbA1c.",
+                    c: "La etiología (diabetes) es la causa subyacente que el diagnóstico confirma.",
+                    d: "El diagnóstico y la etiología son sinónimos."
+                },
+                key: "c",
+                feedback: {
+                    correct: "La etiología (la diabetes como causa) genera alteraciones (hiperglucemia) que son identificadas (confirmadas) por el diagnóstico a través de las pruebas de laboratorio (HbA1c).",
+                    incorrect: [
+                        { opt: "a", reason: "Es al revés." },
+                        { opt: "b", reason: "Estas son las manifestaciones del proceso etiológico." },
+                        { opt: "d", reason: "Son conceptos distintos." }
+                    ]
+                }
+            },
+            {
+                q: "La medicina personalizada se distingue de la medicina tradicional principalmente por su enfoque en adaptar tratamientos a las características individuales de cada paciente. ¿Qué avance histórico marcó el inicio de este paradigma de la medicina moderna?",
+                options: {
+                    a: "La invención del microscopio óptico.",
+                    b: "La finalización del Proyecto del Genoma Humano en 2003.",
+                    c: "El descubrimiento de la penicilina.",
+                    d: "La creación de la primera vacuna."
+                },
+                key: "b",
+                feedback: {
+                    correct: "La culminación del Proyecto del Genoma Humano proporcionó el conocimiento fundamental sobre las variaciones genéticas humanas, lo que permitió el desarrollo de las tecnologías y la información necesarias para la medicina de precisión.",
+                    incorrect: [
+                        { opt: "a", reason: "Avance clave en la patología estructural." },
+                        { opt: "c", reason: "Dio inicio a la era de los antibióticos." },
+                        { opt: "d", reason: "Dio inicio a la inmunización." }
+                    ]
+                }
+            },
+            {
+                q: "La medicina de precisión enfrenta desafíos en su implementación a gran escala. ¿Cuáles son los dos más significativos?",
+                options: {
+                    a: "La complejidad de los tratamientos y la lentitud de los diagnósticos.",
+                    b: "La privacidad de los datos genéticos y asegurar un acceso equitativo a los tratamientos avanzados.",
+                    c: "La necesidad de más médicos y menos enfermeras.",
+                    d: "El uso exclusivo de medicamentos genéricos."
+                },
+                key: "b",
+                feedback: {
+                    correct: "El manejo de la información genética sensible (privacidad) y el alto costo de las terapias dirigidas (equidad o acceso) son los desafíos éticos y logísticos más importantes para la implementación de la medicina de precisión a nivel poblacional.",
+                    incorrect: [
+                        { opt: "a", reason: "No son los desafíos fundamentales." },
+                        { opt: "c", reason: "No es un desafío inherente a la medicina de precisión." },
+                        { opt: "d", reason: "No es un desafío, sino una práctica." }
+                    ]
+                }
+            },
+            {
+                q: "En el contexto de la oncología, la medicina personalizada ha demostrado su valor al permitir a los médicos:",
+                options: {
+                    a: "Usar solo tratamientos tradicionales como la quimioterapia.",
+                    b: "Evitar cualquier tipo de análisis genético.",
+                    c: "Seleccionar terapias basadas únicamente en el estado general del paciente.",
+                    d: "Seleccionar terapias dirigidas basadas en el perfil genético de los tumores."
+                },
+                key: "d",
+                feedback: {
+                    correct: "La oncología es el campo donde la medicina de precisión ha tenido mayor impacto, utilizando el perfil molecular de los tumores para elegir tratamientos que atacan las mutaciones específicas, maximizando la eficacia y reduciendo la toxicidad.",
+                    incorrect: [
+                        { opt: "a", reason: "Esto es lo opuesto a la medicina de precisión." },
+                        { opt: "b", reason: "El análisis genético es fundamental." },
+                        { opt: "c", reason: "No se basa en el perfil genético del tumor." }
+                    ]
+                }
+            }
+        ];
+        let currentPage = 0;
+        const totalPages = questionsData.length;
+        const pagesWrapper = document.getElementById('pages-wrapper');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pageIndicator = document.getElementById('page-indicator');
+        // Función para actualizar los controles de navegación
+        function updateControls() {
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+            pageIndicator.textContent = `Página ${currentPage + 1} de ${totalPages}`;
+        }
+        // Función para mover la "página" (carrusel)
+        function goToPage(pageIndex) {
+            currentPage = Math.max(0, Math.min(pageIndex, totalPages - 1));
+            const offset = -currentPage * 100;
+            pagesWrapper.style.transform = `translateX(${offset}%)`;
+            updateControls();
+        }
+        // Lógica para el acordeón (Toggle Functionality)
+        function setupAccordion(index) {
+            const button = document.getElementById(`toggle-btn-${index}`);
+            if (button) {
+                button.addEventListener('click', function() {
+                    const content = document.getElementById(`feedback-collapse-${index}`);
+                    const icon = document.getElementById(`toggle-icon-${index}`);
+                    const textSpan = document.getElementById(`toggle-text-${index}`);
+                    if (content.classList.contains('hidden')) {
+                        // Desplegar contenido
+                        content.classList.remove('hidden');
+                        icon.classList.add('rotate-180');
+                        textSpan.textContent = 'Ocultar Análisis Completo';
+                    } else {
+                        // Contraer contenido
+                        content.classList.add('hidden');
+                        icon.classList.remove('rotate-180');
+                        textSpan.textContent = 'Ver Argumento y Análisis Completo';
+                    }
+                });
+            }
+        }
+        // Función para renderizar el contenido
+        function renderQuestions() {
+            questionsData.forEach((data, index) => {
+                const pageItem = document.createElement('div');
+                pageItem.className = 'page-item content-block'; 
+                // Mapeo para generar las opciones
+                const optionsHTML = Object.keys(data.options).map(key => {
+                    const isKey = key === data.key;
+                    let optionClass = 'block text-lg p-2 rounded-md transition-all duration-300';
+                    let optionIcon = '';
+                    if (isKey) {
+                        optionClass += ' bg-green-50 text-green-800 font-bold border-2 border-green-600';
+                        optionIcon = '<span class="text-green-600 font-extrabold mr-2">✅ Correcto:</span>';
+                    } else {
+                        optionClass += ' text-gray-700 bg-gray-100 hover:bg-gray-200';
+                        optionIcon = '<span class="text-black font-extrabold mr-2 uppercase">' + key + ')</span>';
+                    }
+                    return `<li class="${optionClass}">${optionIcon}${data.options[key]}</li>`;
+                }).join('');
+                // Mapeo para generar los argumentos incorrectos
+                const incorrectFeedbackHTML = data.feedback.incorrect.map(item => {
+                    return `
+                        <div class="mb-3 p-3 bg-red-50 border-l-4 border-red-500 rounded-md">
+                            <p class="font-bold text-red-800 italic">Opción ${item.opt}) <span class="text-sm">(Incorrecta)</span></p>
+                            <p class="text-base text-red-700 mt-1">${item.reason}</p>
+                        </div>
+                    `;
+                }).join('');
+                pageItem.innerHTML = `
+                    <!-- Título de la pregunta al estilo de artículo de libro, con numeración destacada -->
+                    <div class="flex items-start mb-4 border-b pb-4">
+                        <span class="text-4xl font-extrabold larousse-text-red mr-4 mt-1 leading-none">${index + 1}</span>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 tracking-tight">Pregunta de la Unidad</h3>
+                            <p class="text-lg font-medium text-gray-600 italic">Concepto a Debatir</p>
+                        </div>
+                    </div>
+                    <!-- Enunciado y Opciones -->
+                    <div class="mb-6 ml-12">
+                        <p class="text-xl font-medium text-gray-800 mb-4 border-l-4 border-gray-400 pl-4">${data.q}</p>
+                        <ul class="space-y-3">
+                            ${optionsHTML}
+                        </ul>
+                    </div>
+                    <!-- Botón/Trigger para el acordeón (interactivo) -->
+                    <button id="toggle-btn-${index}" class="mt-4 ml-12 w-full sm:w-fit flex items-center justify-between p-3 text-lg font-bold rounded-lg larousse-text-red bg-red-50 hover:bg-red-100 transition duration-150 shadow-md focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-50">
+                        <span id="toggle-text-${index}">Ver Argumento y Análisis Completo</span>
+                        <!-- Icono SVG para indicar el estado (flecha) -->
+                        <svg id="toggle-icon-${index}" class="w-5 h-5 ml-2 transition-transform duration-300 transform rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <!-- Contenedor Plegable (Oculto por defecto) -->
+                    <div id="feedback-collapse-${index}" class="hidden">
+                        <div class="border-t-2 border-gray-300 pt-6 ml-12">
+                            <!-- Argumento Correcto -->
+                            <div class="mb-6 p-4 bg-green-100 border-l-4 border-green-600 rounded-lg">
+                                <h4 class="text-xl font-bold text-green-900 mb-2">✅ Argumento Fundamental (Respuesta ${data.key.toUpperCase()})</h4>
+                                <p class="text-lg text-green-900">${data.feedback.correct}</p>
+                            </div>
+                            <!-- Sección de Opciones Incorrectas -->
+                            <div class="p-4 bg-red-100 rounded-lg">
+                                <h4 class="text-xl font-bold text-red-900 mb-3">❌ Por qué las Otras Opciones son Incorrectas (Dime si es Falso)</h4>
+                                ${incorrectFeedbackHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                pagesWrapper.appendChild(pageItem);
+                // Configurar el acordeón después de renderizar el elemento
+                setTimeout(() => setupAccordion(index), 0);
+            });
+            // Configurar manejadores de eventos y estado inicial
+            prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+            nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+            goToPage(currentPage); // Mostrar la primera página al cargar
+        }
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
